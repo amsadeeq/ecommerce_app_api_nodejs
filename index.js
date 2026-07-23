@@ -1,5 +1,6 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 require("dotenv").config();
 // use Cloudflare DNS to avoid SRV lookup issues in some networks
 const dns = require("node:dns").promises;
@@ -13,6 +14,8 @@ const app = express();
 const port = process.env.PORT || 3000;
 const api = process.env.API || "/api/v1";
 
+const categoryRoutes = require("./routes/category.route");
+
 i18next
   .use(backend)
   .use(middleware.LanguageDetector)
@@ -24,9 +27,21 @@ i18next
   });
 
 app.use(middleware.handle(i18next));
+app.use(express.json());
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "http://localhost:8000"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    allowedHeaders: ["Content-Type", "Authorization", "Accept-Language"],
+    credentials: true,
+  }),
+);
+
 app.get(`${api}/health`, (req, res) => {
   res.send(req.t("categoryNameValidation"));
 });
+
+app.use(`${api}/categories`, categoryRoutes);
 
 mongoose
   .connect(process.env.CONNECT_STRING)
