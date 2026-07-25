@@ -1,34 +1,48 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-require("dotenv").config();
-// use Cloudflare DNS to avoid SRV lookup issues in some networks
-const dns = require("node:dns").promises;
-dns.setServers(["1.1.1.1", "1.0.0.1"]);
+import express from "express"; // Import the Express framework to create the server and handle routing
+import mongoose from "mongoose"; // Import Mongoose for MongoDB connection and schema management
+import cors from "cors"; // Import the CORS middleware to handle Cross-Origin Resource Sharing
+import morgan from "morgan"; // Import morgan for logging HTTP requests
+import dotenv from "dotenv"; // Import dotenv to load environment variables from a .env file
+dotenv.config(); // Load environment variables from the .env file into process.env
 
-const i18next = require("i18next");
-const backend = require("i18next-fs-backend");
-const middleware = require("i18next-http-middleware");
+// use Cloudflare DNS to avoid SRV lookup issues in some networks
+import { promises as dns } from "node:dns";
+dns.setServers(["1.1.1.1", "1.0.0.1"]); // Set Cloudflare DNS servers to avoid SRV lookup issues in some networks
+
+import i18next from "i18next";
+import middleware from "i18next-http-middleware";
+import backend from "i18next-fs-backend";
+import authRouter from "./routes/auth.route.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 const api = process.env.API || "/api/v1";
 
-const categoryRoutes = require("./routes/category.route");
+import categoryRoutes from "./routes/category.route.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Initialize i18next for internationalization and localization
 i18next
   .use(backend)
   .use(middleware.LanguageDetector)
   .init({
     fallbackLng: "en",
     backend: {
-      loadPath: "locales/{{lng}}.json",
-    },
+      loadPath: path.join(__dirname, "locales", "locales", "{{lng}}.json"),
+    }, // Load translation files from the locales directory
   });
 
-app.use(middleware.handle(i18next));
-app.use(express.json());
+app.use(middleware.handle(i18next)); // Use i18next middleware to handle language detection and translation
+app.use(express.json()); // Parse JSON request bodies
+app.use(morgan("tiny")); // Use morgan middleware for logging HTTP requests in a concise format
+
+// Enable CORS for specific origins and methods
 app.use(
+  // Configure CORS options
   cors({
     origin: ["http://localhost:3000", "http://localhost:8000"],
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
@@ -37,12 +51,15 @@ app.use(
   }),
 );
 
+// Health check endpoint to verify that the server is running
 app.get(`${api}/health`, (req, res) => {
   res.send(req.t("categoryNameValidation"));
 });
 
-app.use(`${api}/categories`, categoryRoutes);
+app.use(`${api}/categories`, categoryRoutes); // Use the category routes for the /categories endpoint
+app.use(`${api}/auth`, authRouter); // Use the auth routes for the /auth endpoint
 
+// Connect to MongoDB using Mongoose
 mongoose
   .connect(process.env.CONNECT_STRING)
   .then(() => {
@@ -52,6 +69,7 @@ mongoose
     console.error("Error connecting to MongoDB:", err);
   });
 
+// Start the Express server and listen on the specified port
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });

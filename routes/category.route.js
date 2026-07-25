@@ -1,6 +1,7 @@
-const express = require("express");
+import express from "express";
+import { Category } from "../models/category.model.js";
+
 const router = express.Router();
-const { Category } = require("../models/category.model");
 
 // Create a new category using .post() method
 router.post("/", async (req, res) => {
@@ -65,5 +66,5 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-//export the router to be used in index.js
-module.exports = router;
+// export the router to be used in index.js
+export default router;

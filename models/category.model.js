@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-const categorySchema = mongoose.Schema({
+const categorySchema = new mongoose.Schema({
   name: {
     type: String,
   },
@@ -14,4 +14,4 @@ categorySchema.set("toJSON", {
   virtuals: true,
 });
 
-exports.Category = mongoose.model("Category", categorySchema);
+export const Category = mongoose.model("Category", categorySchema);
