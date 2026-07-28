@@ -1,10 +1,11 @@
 import express from "express";
 import { Category } from "../models/category.model.js";
+import { adminOnly } from "../middleware/roles.middleware.js";
 
 const router = express.Router();
 
 // Create a new category using .post() method
-router.post("/", async (req, res) => {
+router.post("/", adminOnly, async (req, res) => {
   try {
     if (!req.body.name || req.body.name.trim().length < 3) {
       return res.status(400).send({
@@ -35,7 +36,7 @@ router.get("/", async (req, res) => {
 });
 
 // Delete a category by ID using .delete() method
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", adminOnly, async (req, res) => {
   try {
     const categoryDel = await Category.findByIdAndDelete(req.params.id);
     if (!categoryDel) {
@@ -50,7 +51,7 @@ router.delete("/:id", async (req, res) => {
 });
 
 // Update a category by ID using .put() method
-router.put("/:id", async (req, res) => {
+router.put("/:id", adminOnly, async (req, res) => {
   try {
     const categoryUpdate = await Category.findByIdAndUpdate(req.params.id, {
       name: req.body.name,

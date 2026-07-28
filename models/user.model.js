@@ -1,6 +1,7 @@
 import express from "express";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
+import { addCommonVirtuals } from "../helpers/mongoose-plugin.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -71,15 +72,8 @@ userSchema.methods.toJSON = function () {
   return user;
 };
 
-// convert the _id field to a string and include it in the JSON representation of the user document
-userSchema.virtual("id").get(function () {
-  return this._id.toHexString();
-});
-
-// Set the toJSON option to include virtuals when converting the user document to JSON
-userSchema.set("toJSON", {
-  virtuals: true,
-});
+// Add common virtual properties to the user schema using the addCommonVirtuals function
+userSchema.plugin(addCommonVirtuals);
 
 const User = mongoose.model("User", userSchema);
 export default User;

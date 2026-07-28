@@ -21,6 +21,7 @@ const api = process.env.API || "/api/v1";
 import categoryRoutes from "./routes/category.route.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import { authMiddleware } from "./middleware/auth.middleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,6 +52,7 @@ app.use(
   }),
 );
 
+app.use(authMiddleware)
 // Health check endpoint to verify that the server is running
 app.get(`${api}/health`, (req, res) => {
   res.send(req.t("categoryNameValidation"));

@@ -4,6 +4,7 @@ import {
   handleValidationErrors,
   loginValidation,
   registerValidation,
+  updateValidation,
 } from "../validators/auth.validator.js";
 import { generateToken } from "../helpers/jwt.js";
 import { handleRouteError } from "../helpers/error-handling.js";
@@ -82,6 +83,75 @@ router.post(
       });
     } catch (err) {
       handleRouteError(err, res); // Handle any errors that occur during login
+    }
+  },
+);
+
+// Get profile data
+router.get("/profile", async (req, res) => {
+  try {
+    // Find the user in the database by ID
+    const user = await User.findById(req.auth.id).select("-password");
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: req.t("userNotFound"),
+      });
+    }
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (err) {
+    handleRouteError(err, res);
+  }
+});
+
+router.put(
+  "/profile",
+  updateValidation,
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const userId = req.auth.id;
+      const updateBody = req.body;
+
+      const user = await User.findById(userId);
+
+      if (updateBody.email) {
+        const existingUserByEmail = await User.findOne({
+          email: updateBody.email,
+          _id: { $ne: userId },
+        });
+        if (existingUserByEmail) {
+          return res.status(400).json({
+            success: false,
+            message: req.t("emailAlreadyExists"),
+          });
+        }
+      }
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: req.t("userNotFound"),
+        });
+      }
+
+      //
+      Object.keys(updateBody).forEach((key) => {
+        user[key] = updateBody[key];
+      });
+
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        message: req.t("profileUpdatedSuccessfully"),
+        data: user,
+      });
+    } catch (err) {
+      handleRouteError(err, res);
     }
   },
 );
