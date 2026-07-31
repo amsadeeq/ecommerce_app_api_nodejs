@@ -25,7 +25,7 @@ export const authMiddleware = (req, res, next) => {
 
     // If the token is missing, return an error response
     if (!token) {
-      res.status(401).json({
+      return res.status(401).json({
         success: false,
         message: "Access token is required",
       });
@@ -40,9 +40,9 @@ export const authMiddleware = (req, res, next) => {
       userName: decoded.userName,
       phoneNumber: decoded.phoneNumber,
     };
-    next();
+    return next();
   } catch (err) {
-    res.status(401).json({
+    return res.status(401).json({
       success: false,
       message: "Invalid or expired token",
     });

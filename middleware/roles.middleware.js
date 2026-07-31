@@ -7,16 +7,18 @@ const roleAuth = (allowedRoles) => {
           message: req.t("Authentication Required"),
         });
       }
+
       if (!allowedRoles.includes(req.auth.role)) {
-        res.status(403).json({
+        return res.status(403).json({
           success: false,
           message: req.t("Insufficient Permissions"),
         });
       }
-      next();
+
+      return next();
     } catch (error) {
       console.log("Role Authorization Error:", error);
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message,
       });
