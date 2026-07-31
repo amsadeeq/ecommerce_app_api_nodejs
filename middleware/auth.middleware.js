@@ -2,7 +2,11 @@ import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 dotenv.config();
 
-const publicRoute = ["POST:/api/v1/auth/register", "POST:/api/v1/auth/login"];
+const publicRoute = [
+  "POST:/api/v1/auth/register",
+  "POST:/api/v1/auth/login",
+  "GET:/public/uploads",
+];
 
 // authMiddleware
 export const authMiddleware = (req, res, next) => {

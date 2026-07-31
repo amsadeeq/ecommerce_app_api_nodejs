@@ -75,6 +75,6 @@ const productSchema = mongoose.Schema(
   },
 );
 
-productSchema.plugin(addCommonVirtualsnVirtuals);
+productSchema.plugin(addCommonVirtuals);
 
 export const ProductModel = mongoose.model("Product", productSchema);

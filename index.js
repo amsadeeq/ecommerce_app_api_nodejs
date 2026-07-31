@@ -13,6 +13,7 @@ import i18next from "i18next";
 import middleware from "i18next-http-middleware";
 import backend from "i18next-fs-backend";
 import authRouter from "./routes/auth.route.js";
+import productRouter from "./routes/product.route.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -52,7 +53,8 @@ app.use(
   }),
 );
 
-app.use(authMiddleware)
+app.use(authMiddleware);
+app.use("/public/uploads", express.static("public/uploads"));
 // Health check endpoint to verify that the server is running
 app.get(`${api}/health`, (req, res) => {
   res.send(req.t("categoryNameValidation"));
@@ -60,6 +62,7 @@ app.get(`${api}/health`, (req, res) => {
 
 app.use(`${api}/categories`, categoryRoutes); // Use the category routes for the /categories endpoint
 app.use(`${api}/auth`, authRouter); // Use the auth routes for the /auth endpoint
+app.use(`${api}/products`, productRouter); // Use the product routes for the /products endpoint
 
 // Connect to MongoDB using Mongoose
 mongoose
