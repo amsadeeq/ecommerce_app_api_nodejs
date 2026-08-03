@@ -62,6 +62,47 @@ const createProductValidation = [
     ),
 ];
 
+const updateProductValidation = [
+  body("title").optional().isLength({ min: 2, max: 100 }).trim(),
+  body("category")
+    .optional()
+    .isMongoId()
+    .withMessage(
+      (value, { req }) => req.t("invalidCategoryId") || "Invalid category ID",
+    ),
+  body("price")
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage(
+      (value, { req }) =>
+        req.t("pricePossitive") || "Price must be positive number",
+    )
+    .trim(),
+  body("description")
+    .optional()
+    .isLength({ min: 5, max: 1000 })
+    .withMessage(
+      (value, { req }) =>
+        req.t("descriptionLength") ||
+        "Description must be between 5 and 1000 characters",
+    )
+    .trim(),
+  body("countInStock")
+    .optional()
+    .isInt({ min: 0, max: 99999 })
+    .withMessage(
+      (value, { req }) =>
+        req.t("stockCountRange") || "Stock count must be between 0 and 99999",
+    ),
+  body("rating.count")
+    .optional()
+    .isInt({ min: 0 })
+    .withMessage(
+      (value, { req }) =>
+        req.t("ratingCountRange") || "Rating count must be positive integer",
+    ),
+];
+
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -70,4 +111,8 @@ const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-export { createProductValidation, handleValidationErrors };
+export {
+  createProductValidation,
+  updateProductValidation,
+  handleValidationErrors,
+};

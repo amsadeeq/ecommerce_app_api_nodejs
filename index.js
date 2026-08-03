@@ -14,6 +14,7 @@ import middleware from "i18next-http-middleware";
 import backend from "i18next-fs-backend";
 import authRouter from "./routes/auth.route.js";
 import productRouter from "./routes/product.route.js";
+import oderRouter from "./routes/order.route.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -63,6 +64,7 @@ app.get(`${api}/health`, (req, res) => {
 app.use(`${api}/categories`, categoryRoutes); // Use the category routes for the /categories endpoint
 app.use(`${api}/auth`, authRouter); // Use the auth routes for the /auth endpoint
 app.use(`${api}/products`, productRouter); // Use the product routes for the /products endpoint
+app.use(`${api}/orders`, oderRouter); // Use the order routes for the /orders endpoint
 
 // Connect to MongoDB using Mongoose
 mongoose
