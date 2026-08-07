@@ -1,22 +1,29 @@
 import multer from "multer";
-import path from "path";
-import fs from "fs";
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import dotenv from "dotenv";
+dotenv.config();
 
-const UPLOAD_DIR = "public/uploads";
+const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+  process.env;
 
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
+cloudinary.config({
+  cloud_name: CLOUDINARY_CLOUD_NAME,
+  api_key: CLOUDINARY_API_KEY,
+  api_secret: CLOUDINARY_API_SECRET,
+});
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, UPLOAD_DIR);
-  },
-
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const extention = path.extname(file.originalname);
-    cb(null, `product-${uniqueSuffix}${extention}`);
+// cloudinary storage
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "uploads", // Specify the folder in Cloudinary where images will be stored
+    resource_type: "image", // Specify the resource type as image
+    allowed_formats: ["jpg", "jpeg", "png", "gif", "bmp", "webp"], // Specify the allowed image formats
+    public_id: (req, file) => {
+      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+      return `product-${uniqueSuffix}`;
+    },
   },
 });
 
@@ -40,14 +47,47 @@ const uploadMultiple = upload.fields([
   { name: "image", maxCount: 10 },
 ]);
 
-const getFileURL = (req, filename) => {
-  const protocol = req.protocol; // http or https
-  const host = req.get("host"); // localhost:3000 or mydomain.com
+const getFileURL = (req, file) => {
+  // const protocol = req.protocol; // http or https
+  // const host = req.get("host"); // localhost:3000 or mydomain.com
 
-  const url = `${protocol}://${host}/public/uploads/${filename}`;
-  return url;
+  // const url = `${protocol}://${host}/public/uploads/${filename}`;
+  // return url;
+
+  if (!file) {
+    return null;
+  }
+  return file.path || file.secure_url || file.url || null;
 };
 
+// Get Public ID from URL
+const getPublicIDFromURL = (url) => {
+  if (!url) return null;
+  const parts = url.split("/image/upload/")[1];
+  if (!parts) return null;
+
+  // Remove the version segment if present in the URL
+  const withoutVersion = parts.replace(/^v\d+\//, "");
+  // Remove the file extension
+  const publicId = withoutVersion.replace(/\.[^/.]+$/, "");
+  return publicId;
+};
+
+// Deleting the cloudinary image
+const deleteCloudinaryImage = async (url) => {
+  const publicId = getPublicIDFromURL(url);
+  if (!publicId) {
+    return;
+  }
+
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error("Error deleting image from Cloudinary:", error.message);
+  }
+};
+
+// Handle Uplaod Errors
 const handleUploadError = (error, req, res, next) => {
   if (error instanceof multer.MulterError) {
     switch (error.code) {
@@ -81,5 +121,12 @@ const handleUploadError = (error, req, res, next) => {
   next();
 };
 
-export { uploadSingle, uploadMultiple, getFileURL, handleUploadError };
+export {
+  cloudinary,
+  deleteCloudinaryImage,
+  uploadSingle,
+  uploadMultiple,
+  getFileURL,
+  handleUploadError,
+};
 //

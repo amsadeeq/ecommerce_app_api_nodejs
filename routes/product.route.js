@@ -5,6 +5,7 @@ import {
   getFileURL,
   handleUploadError,
   uploadMultiple,
+  deleteCloudinaryImage,
 } from "../middleware/upload.middleware.js";
 import { adminOnly, userAndAdmin } from "../middleware/roles.middleware.js";
 import {
@@ -26,7 +27,7 @@ router.post(
     try {
       const files = req.files?.images || req.files?.image || [];
       const imageURLs = Array.isArray(files)
-        ? files.map((file) => getFileURL(req, file.filename))
+        ? files.map((file) => getFileURL(req, file))
         : [];
 
       let newProduct = new ProductModel({
@@ -148,6 +149,12 @@ router.delete("/:id", adminOnly, async (req, res) => {
       });
     }
 
+    if (product.image && product.image.length > 0) {
+      await Promise.all(
+        product.image.map((image) => deleteCloudinaryImage(image)),
+      );
+    }
+
     return res.status(200).send({
       success: true,
       message: req.t("productDeletedSuccessfully"),
@@ -193,7 +200,7 @@ router.put(
       // Handle image uploads
       const files = req.files?.images || req.files?.image || [];
       const imageURLs = Array.isArray(files)
-        ? files.map((file) => getFileURL(req, file.filename))
+        ? files.map((file) => getFileURL(req, file))
         : [];
 
       if (imageURLs.length > 0) {
@@ -202,6 +209,12 @@ router.put(
           : [];
 
         if (req.body.replaceImages === "true") {
+          // Remove old Images from Cloudinary when replacing
+          await Promise.all(
+            (existingProduct.image || []).map((url) =>
+              deleteCloudinaryImage(url),
+            ),
+          );
           updateData.image = imageURLs; // Replace existing images with new ones
         } else {
           updateData.image = [...existingImages, ...imageURLs]; // Add new images to existing images

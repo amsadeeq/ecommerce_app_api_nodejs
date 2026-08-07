@@ -43,6 +43,21 @@ app.use(middleware.handle(i18next)); // Use i18next middleware to handle languag
 app.use(express.json()); // Parse JSON request bodies
 app.use(morgan("tiny")); // Use morgan middleware for logging HTTP requests in a concise format
 
+//validation for cloudinary
+const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+  process.env;
+
+if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+  console.error(
+    "Fatal: Cloudinary Credentials is missing and is not configured",
+  );
+  console.error("Please set one of the following environment variables:");
+  console.error("CLOUDINARY_CLOUD_NAME");
+  console.error("CLOUDINARY_API_KEY");
+  console.error("CLOUDINARY_API_SECRET");
+  process.exit(1);
+}
+
 // Enable CORS for specific origins and methods
 app.use(
   // Configure CORS options
