@@ -23,7 +23,10 @@
     "titleBar.activeBackground": "#1f7a8c",
     "titleBar.activeForeground": "#e7e7e7",
     "titleBar.inactiveBackground": "#1f7a8c99",
-    "titleBar.inactiveForeground": "#e7e7e799"
+    "titleBar.inactiveForeground": "#e7e7e799",
+    "activityBar.activeBorder": "#e7e7e7",
+    "activityBarTop.activeBorder": "#e7e7e7",
+    "statusBar.inactiveBackground": "#1f7a8c"
   },
   "peacock.color": "#1f7a8c"
 }
